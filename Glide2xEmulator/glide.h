@@ -1,0 +1,1409 @@
+#ifndef __GLIDE_H__
+#define __GLIDE_H__
+
+
+#include "3dfx.h"
+#include "glidesys.h"
+#include "sst1vid.h"
+
+#define GLIDE_API FX_CALL
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef FxU32 GrColor_t;
+typedef FxU8  GrAlpha_t;
+typedef FxU32 GrMipMapId_t;
+typedef FxU8  GrFog_t;
+typedef void (FX_CALL *GrProc)();
+
+#define MAX_NUM_SST            4
+#define MAX_MIPMAPS_PER_SST    1024
+
+#define GR_FOG_TABLE_SIZE      64
+
+#define GR_NULL_MIPMAP_HANDLE  ((GrMipMapId_t) -1)
+#define GR_ZDEPTHVALUE_NEAREST  0xFFFF
+#define GR_ZDEPTHVALUE_FARTHEST 0x0000
+#define GR_WDEPTHVALUE_NEAREST  0x0000
+#define GR_WDEPTHVALUE_FARTHEST 0xFFFF
+
+#define GR_MIPMAPLEVELMASK_EVEN  FXBIT(0)
+#define GR_MIPMAPLEVELMASK_ODD  FXBIT(1)
+#define GR_MIPMAPLEVELMASK_BOTH (GR_MIPMAPLEVELMASK_EVEN | GR_MIPMAPLEVELMASK_ODD )
+
+#define GR_LODBIAS_BILINEAR     0.5
+#define GR_LODBIAS_TRILINEAR    0.0
+
+typedef FxI32 GrChipID_t;
+#define GR_TMU0         0x0
+#define GR_TMU1         0x1
+#define GR_TMU2         0x2
+#define GR_FBI          0x3
+
+typedef FxI32 GrCombineFunction_t;
+#define GR_COMBINE_FUNCTION_ZERO        0x0
+#define GR_COMBINE_FUNCTION_NONE        GR_COMBINE_FUNCTION_ZERO
+#define GR_COMBINE_FUNCTION_LOCAL       0x1
+#define GR_COMBINE_FUNCTION_LOCAL_ALPHA 0x2
+#define GR_COMBINE_FUNCTION_SCALE_OTHER 0x3
+#define GR_COMBINE_FUNCTION_BLEND_OTHER GR_COMBINE_FUNCTION_SCALE_OTHER
+#define GR_COMBINE_FUNCTION_SCALE_OTHER_ADD_LOCAL 0x4
+#define GR_COMBINE_FUNCTION_SCALE_OTHER_ADD_LOCAL_ALPHA 0x5
+#define GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL 0x6
+#define GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL_ADD_LOCAL 0x7
+#define GR_COMBINE_FUNCTION_BLEND GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL_ADD_LOCAL
+#define GR_COMBINE_FUNCTION_SCALE_OTHER_MINUS_LOCAL_ADD_LOCAL_ALPHA 0x8
+#define GR_COMBINE_FUNCTION_SCALE_MINUS_LOCAL_ADD_LOCAL 0x9
+#define GR_COMBINE_FUNCTION_BLEND_LOCAL GR_COMBINE_FUNCTION_SCALE_MINUS_LOCAL_ADD_LOCAL
+#define GR_COMBINE_FUNCTION_SCALE_MINUS_LOCAL_ADD_LOCAL_ALPHA 0x10
+
+typedef FxI32 GrCombineFactor_t;
+#define GR_COMBINE_FACTOR_ZERO          0x0
+#define GR_COMBINE_FACTOR_NONE          GR_COMBINE_FACTOR_ZERO
+#define GR_COMBINE_FACTOR_LOCAL         0x1
+#define GR_COMBINE_FACTOR_OTHER_ALPHA   0x2
+#define GR_COMBINE_FACTOR_LOCAL_ALPHA   0x3
+#define GR_COMBINE_FACTOR_TEXTURE_ALPHA 0x4
+#define GR_COMBINE_FACTOR_TEXTURE_RGB   0x5
+#define GR_COMBINE_FACTOR_DETAIL_FACTOR GR_COMBINE_FACTOR_TEXTURE_ALPHA
+#define GR_COMBINE_FACTOR_LOD_FRACTION  0x5
+#define GR_COMBINE_FACTOR_ONE           0x8
+#define GR_COMBINE_FACTOR_ONE_MINUS_LOCAL 0x9
+#define GR_COMBINE_FACTOR_ONE_MINUS_OTHER_ALPHA 0xa
+#define GR_COMBINE_FACTOR_ONE_MINUS_LOCAL_ALPHA 0xb
+#define GR_COMBINE_FACTOR_ONE_MINUS_TEXTURE_ALPHA 0xc
+#define GR_COMBINE_FACTOR_ONE_MINUS_DETAIL_FACTOR GR_COMBINE_FACTOR_ONE_MINUS_TEXTURE_ALPHA
+#define GR_COMBINE_FACTOR_ONE_MINUS_LOD_FRACTION 0xd
+
+typedef FxI32 GrCombineLocal_t;
+#define GR_COMBINE_LOCAL_ITERATED 0x0
+#define GR_COMBINE_LOCAL_CONSTANT 0x1
+#define GR_COMBINE_LOCAL_NONE GR_COMBINE_LOCAL_CONSTANT
+#define GR_COMBINE_LOCAL_DEPTH  0x2
+
+typedef FxI32 GrCombineOther_t;
+#define GR_COMBINE_OTHER_ITERATED 0x0
+#define GR_COMBINE_OTHER_TEXTURE 0x1
+#define GR_COMBINE_OTHER_CONSTANT 0x2
+#define GR_COMBINE_OTHER_NONE GR_COMBINE_OTHER_CONSTANT
+
+typedef FxI32 GrAlphaSource_t;
+#define GR_ALPHASOURCE_CC_ALPHA 0x0
+#define GR_ALPHASOURCE_ITERATED_ALPHA 0x1
+#define GR_ALPHASOURCE_TEXTURE_ALPHA 0x2
+#define GR_ALPHASOURCE_TEXTURE_ALPHA_TIMES_ITERATED_ALPHA 0x3
+
+typedef FxI32 GrColorCombineFnc_t;
+#define GR_COLORCOMBINE_ZERO 0x0
+#define GR_COLORCOMBINE_CCRGB 0x1
+#define GR_COLORCOMBINE_ITRGB 0x2
+#define GR_COLORCOMBINE_ITRGB_DELTA0 0x3
+#define GR_COLORCOMBINE_DECAL_TEXTURE 0x4
+#define GR_COLORCOMBINE_TEXTURE_TIMES_CCRGB 0x5
+#define GR_COLORCOMBINE_TEXTURE_TIMES_ITRGB 0x6
+#define GR_COLORCOMBINE_TEXTURE_TIMES_ITRGB_DELTA0 0x7
+#define GR_COLORCOMBINE_TEXTURE_TIMES_ITRGB_ADD_ALPHA 0x8
+#define GR_COLORCOMBINE_TEXTURE_TIMES_ALPHA 0x9
+#define GR_COLORCOMBINE_TEXTURE_TIMES_ALPHA_ADD_ITRGB 0xa
+#define GR_COLORCOMBINE_TEXTURE_ADD_ITRGB 0xb
+#define GR_COLORCOMBINE_TEXTURE_SUB_ITRGB 0xc
+#define GR_COLORCOMBINE_CCRGB_BLEND_ITRGB_ON_TEXALPHA 0xd
+#define GR_COLORCOMBINE_DIFF_SPEC_A 0xe
+#define GR_COLORCOMBINE_DIFF_SPEC_B 0xf
+#define GR_COLORCOMBINE_ONE 0x10
+
+typedef FxI32 GrAlphaBlendFnc_t;
+#define GR_BLEND_ZERO 0x0
+#define GR_BLEND_SRC_ALPHA 0x1
+#define GR_BLEND_SRC_COLOR 0x2
+#define GR_BLEND_DST_COLOR GR_BLEND_SRC_COLOR
+#define GR_BLEND_DST_ALPHA 0x3
+#define GR_BLEND_ONE 0x4
+#define GR_BLEND_ONE_MINUS_SRC_ALPHA 0x5
+#define GR_BLEND_ONE_MINUS_SRC_COLOR 0x6
+#define GR_BLEND_ONE_MINUS_DST_COLOR GR_BLEND_ONE_MINUS_SRC_COLOR
+#define GR_BLEND_ONE_MINUS_DST_ALPHA 0x7
+#define GR_BLEND_RESERVED_8 0x8
+#define GR_BLEND_RESERVED_9 0x9
+#define GR_BLEND_RESERVED_A 0xa
+#define GR_BLEND_RESERVED_B 0xb
+#define GR_BLEND_RESERVED_C 0xc
+#define GR_BLEND_RESERVED_D 0xd
+#define GR_BLEND_RESERVED_E 0xe
+#define GR_BLEND_ALPHA_SATURATE 0xf
+#define GR_BLEND_PREFOG_COLOR GR_BLEND_ALPHA_SATURATE
+
+typedef FxI32 GrAspectRatio_t;
+#define GR_ASPECT_8x1 0x0
+#define GR_ASPECT_4x1 0x1
+#define GR_ASPECT_2x1 0x2
+#define GR_ASPECT_1x1 0x3
+#define GR_ASPECT_1x2 0x4
+#define GR_ASPECT_1x4 0x5
+#define GR_ASPECT_1x8 0x6
+
+typedef FxI32 GrBuffer_t;
+#define GR_BUFFER_FRONTBUFFER   0x0
+#define GR_BUFFER_BACKBUFFER    0x1
+#define GR_BUFFER_AUXBUFFER     0x2
+#define GR_BUFFER_DEPTHBUFFER   0x3
+#define GR_BUFFER_ALPHABUFFER   0x4
+#define GR_BUFFER_TRIPLEBUFFER  0x5
+
+typedef FxI32 GrChromakeyMode_t;
+#define GR_CHROMAKEY_DISABLE    0x0
+#define GR_CHROMAKEY_ENABLE     0x1
+
+typedef FxI32 GrCmpFnc_t;
+#define GR_CMP_NEVER    0x0
+#define GR_CMP_LESS     0x1
+#define GR_CMP_EQUAL    0x2
+#define GR_CMP_LEQUAL   0x3
+#define GR_CMP_GREATER  0x4
+#define GR_CMP_NOTEQUAL 0x5
+#define GR_CMP_GEQUAL   0x6
+#define GR_CMP_ALWAYS   0x7
+
+typedef FxI32 GrColorFormat_t;
+#define GR_COLORFORMAT_ARGB     0x0
+#define GR_COLORFORMAT_ABGR     0x1
+#define GR_COLORFORMAT_RGBA     0x2
+#define GR_COLORFORMAT_BGRA     0x3
+
+typedef FxI32 GrCullMode_t;
+#define GR_CULL_DISABLE         0x0
+#define GR_CULL_NEGATIVE        0x1
+#define GR_CULL_POSITIVE        0x2
+
+typedef FxI32 GrDepthBufferMode_t;
+#define GR_DEPTHBUFFER_DISABLE                  0x0
+#define GR_DEPTHBUFFER_ZBUFFER                  0x1
+#define GR_DEPTHBUFFER_WBUFFER                  0x2
+#define GR_DEPTHBUFFER_ZBUFFER_COMPARE_TO_BIAS  0x3
+#define GR_DEPTHBUFFER_WBUFFER_COMPARE_TO_BIAS  0x4
+
+typedef FxI32 GrDitherMode_t;
+#define GR_DITHER_DISABLE       0x0
+#define GR_DITHER_2x2           0x1
+#define GR_DITHER_4x4           0x2
+
+typedef FxI32 GrFogMode_t;
+#define GR_FOG_DISABLE             0x0
+#define GR_FOG_WITH_ITERATED_ALPHA 0x1
+#define GR_FOG_WITH_TABLE          0x2
+#define GR_FOG_WITH_ITERATED_Z     0x3
+#define GR_FOG_MULT2               0x100
+#define GR_FOG_ADD2                0x200
+
+typedef FxU32 GrLock_t;
+#define GR_LFB_READ_ONLY  0x00
+#define GR_LFB_WRITE_ONLY 0x01
+#define GR_LFB_IDLE       0x00
+#define GR_LFB_NOIDLE     0x10
+
+typedef FxI32 GrLfbBypassMode_t;
+#define GR_LFBBYPASS_DISABLE    0x0
+#define GR_LFBBYPASS_ENABLE     0x1
+
+typedef FxI32 GrLfbWriteMode_t;
+#define GR_LFBWRITEMODE_565        0x0
+#define GR_LFBWRITEMODE_555        0x1
+#define GR_LFBWRITEMODE_1555       0x2
+#define GR_LFBWRITEMODE_RESERVED1  0x3
+#define GR_LFBWRITEMODE_888        0x4
+#define GR_LFBWRITEMODE_8888       0x5
+#define GR_LFBWRITEMODE_RESERVED2  0x6
+#define GR_LFBWRITEMODE_RESERVED3  0x7
+#define GR_LFBWRITEMODE_RESERVED4  0x8
+#define GR_LFBWRITEMODE_RESERVED5  0x9
+#define GR_LFBWRITEMODE_RESERVED6  0xa
+#define GR_LFBWRITEMODE_RESERVED7  0xb
+#define GR_LFBWRITEMODE_565_DEPTH  0xc
+#define GR_LFBWRITEMODE_555_DEPTH  0xd
+#define GR_LFBWRITEMODE_1555_DEPTH 0xe
+#define GR_LFBWRITEMODE_ZA16       0xf
+#define GR_LFBWRITEMODE_ANY        0xFF
+
+typedef FxI32 GrOriginLocation_t;
+#define GR_ORIGIN_UPPER_LEFT    0x0
+#define GR_ORIGIN_LOWER_LEFT    0x1
+#define GR_ORIGIN_ANY           0xFF
+
+typedef struct {
+    int                size;
+    void               *lfbPtr;
+    FxU32              strideInBytes;
+    GrLfbWriteMode_t   writeMode;
+    GrOriginLocation_t origin;
+} GrLfbInfo_t;
+
+typedef FxI32 GrLOD_t;
+#define GR_LOD_256              0x0
+#define GR_LOD_128              0x1
+#define GR_LOD_64               0x2
+#define GR_LOD_32               0x3
+#define GR_LOD_16               0x4
+#define GR_LOD_8                0x5
+#define GR_LOD_4                0x6
+#define GR_LOD_2                0x7
+#define GR_LOD_1                0x8
+
+typedef FxI32 GrMipMapMode_t;
+#define GR_MIPMAP_DISABLE               0x0
+#define GR_MIPMAP_NEAREST               0x1
+#define GR_MIPMAP_NEAREST_DITHER        0x2
+
+typedef FxI32 GrSmoothingMode_t;
+#define GR_SMOOTHING_DISABLE    0x0
+#define GR_SMOOTHING_ENABLE     0x1
+
+typedef FxI32 GrTextureClampMode_t;
+#define GR_TEXTURECLAMP_WRAP    0x0
+#define GR_TEXTURECLAMP_CLAMP   0x1
+
+typedef FxI32 GrTextureCombineFnc_t;
+#define GR_TEXTURECOMBINE_ZERO          0x0
+#define GR_TEXTURECOMBINE_DECAL         0x1
+#define GR_TEXTURECOMBINE_OTHER         0x2
+#define GR_TEXTURECOMBINE_ADD           0x3
+#define GR_TEXTURECOMBINE_MULTIPLY      0x4
+#define GR_TEXTURECOMBINE_SUBTRACT      0x5
+#define GR_TEXTURECOMBINE_DETAIL        0x6
+#define GR_TEXTURECOMBINE_DETAIL_OTHER  0x7
+#define GR_TEXTURECOMBINE_TRILINEAR_ODD 0x8
+#define GR_TEXTURECOMBINE_TRILINEAR_EVEN 0x9
+#define GR_TEXTURECOMBINE_ONE           0xa
+
+typedef FxI32 GrTextureFilterMode_t;
+#define GR_TEXTUREFILTER_POINT_SAMPLED  0x0
+#define GR_TEXTUREFILTER_BILINEAR       0x1
+
+typedef FxI32 GrTextureFormat_t;
+#define GR_TEXFMT_8BIT                  0x0
+#define GR_TEXFMT_RGB_332 GR_TEXFMT_8BIT
+#define GR_TEXFMT_YIQ_422               0x1
+#define GR_TEXFMT_ALPHA_8               0x2
+#define GR_TEXFMT_INTENSITY_8           0x3
+#define GR_TEXFMT_ALPHA_INTENSITY_44    0x4
+#define GR_TEXFMT_P_8                   0x5
+#define GR_TEXFMT_RSVD0                 0x6
+#define GR_TEXFMT_RSVD1                 0x7
+#define GR_TEXFMT_16BIT                 0x8
+#define GR_TEXFMT_ARGB_8332 GR_TEXFMT_16BIT
+#define GR_TEXFMT_AYIQ_8422             0x9
+#define GR_TEXFMT_RGB_565               0xa
+#define GR_TEXFMT_ARGB_1555             0xb
+#define GR_TEXFMT_ARGB_4444             0xc
+#define GR_TEXFMT_ALPHA_INTENSITY_88    0xd
+#define GR_TEXFMT_AP_88                 0xe
+#define GR_TEXFMT_RSVD2                 0xf
+
+typedef FxU32 GrTexTable_t;
+#define GR_TEXTABLE_NCC0    0x0
+#define GR_TEXTABLE_NCC1    0x1
+#define GR_TEXTABLE_PALETTE 0x2
+
+typedef FxU32 GrNCCTable_t;
+#define GR_NCCTABLE_NCC0    0x0
+#define GR_NCCTABLE_NCC1    0x1
+
+typedef FxU32 GrTexBaseRange_t;
+#define GR_TEXBASE_256      0x0
+#define GR_TEXBASE_128      0x1
+#define GR_TEXBASE_64       0x2
+#define GR_TEXBASE_32_TO_1  0x3
+
+
+typedef void (*GrErrorCallbackFnc_t)( const char *string, FxBool fatal );
+
+
+typedef struct {
+    GrLOD_t           smallLod;
+    GrLOD_t           largeLod;
+    GrAspectRatio_t   aspectRatio;
+    GrTextureFormat_t format;
+    void              *data;
+} GrTexInfo;
+
+typedef struct
+{
+  FxU32               width, height;
+  int                 small_lod, large_lod;
+  GrAspectRatio_t     aspect_ratio;
+  GrTextureFormat_t   format;
+} Gu3dfHeader;
+
+typedef struct
+{
+  FxU8  yRGB[16];
+  FxI16 iRGB[4][3];
+  FxI16 qRGB[4][3];
+  FxU32 packed_data[12];
+} GuNccTable;
+
+typedef struct {
+    FxU32 data[256];
+} GuTexPalette;
+
+typedef union {
+    GuNccTable   nccTable;
+    GuTexPalette palette;
+} GuTexTable;
+
+typedef struct
+{
+  Gu3dfHeader  header;
+  GuTexTable   table;
+  void        *data;
+  FxU32        mem_required;
+} Gu3dfInfo;
+
+typedef struct
+{
+  int           sst;
+  FxBool        valid;
+  int           width, height;
+  GrAspectRatio_t aspect_ratio;
+  void          *data;
+
+  GrTextureFormat_t  format;
+  GrMipMapMode_t     mipmap_mode;
+  GrTextureFilterMode_t   magfilter_mode;
+  GrTextureFilterMode_t   minfilter_mode;
+  GrTextureClampMode_t    s_clamp_mode;
+  GrTextureClampMode_t    t_clamp_mode;
+  FxU32         tLOD;
+  FxU32         tTextureMode;
+  FxU32         lod_bias;
+  GrLOD_t       lod_min, lod_max;
+  int           tmu;
+  FxU32         odd_even_mask;
+  FxU32         tmu_base_address;
+  FxBool        trilinear;
+
+  GuNccTable    ncc_table;
+} GrMipMapInfo;
+
+typedef int GrSstType;
+#define GR_SSTTYPE_VOODOO    0
+#define GR_SSTTYPE_SST96     1
+#define GR_SSTTYPE_AT3D      2
+#define GR_SSTTYPE_Voodoo2   3
+
+typedef struct GrTMUConfig_St {
+  int    tmuRev;
+  int    tmuRam;
+} GrTMUConfig_t;
+
+typedef struct GrVoodooConfig_St {
+  int    fbRam;
+  int    fbiRev;
+  int    nTexelfx;
+  FxBool sliDetect;
+  GrTMUConfig_t tmuConfig[GLIDE_NUM_TMU];
+} GrVoodooConfig_t;
+
+typedef struct GrSst96Config_St {
+  int   fbRam;
+  int   nTexelfx;
+  GrTMUConfig_t tmuConfig;
+} GrSst96Config_t;
+
+typedef GrVoodooConfig_t GrVoodoo2Config_t;
+
+typedef struct GrAT3DConfig_St {
+  int   rev;
+} GrAT3DConfig_t;
+
+typedef struct {
+  int num_sst;
+  struct {
+    GrSstType type;
+    union SstBoard_u {
+      GrVoodooConfig_t  VoodooConfig;
+      GrSst96Config_t   SST96Config;
+      GrAT3DConfig_t    AT3DConfig;
+      GrVoodoo2Config_t Voodoo2Config;
+    } sstBoard;
+  } SSTs[MAX_NUM_SST];
+} GrHwConfiguration;
+
+typedef struct GrSstPerfStats_s {
+  FxU32  pixelsIn;
+  FxU32  chromaFail;
+  FxU32  zFuncFail;
+  FxU32  aFuncFail;
+  FxU32  pixelsOut;
+} GrSstPerfStats_t;
+
+typedef struct {
+  float  sow;
+  float  tow;
+  float  oow;  // 0xFFF
+}  GrTmuVertex;
+
+typedef struct
+{
+  float x, y, z;
+  float r, g, b;
+  float ooz;
+  float a;
+  float oow;
+  GrTmuVertex  tmuvtx[GLIDE_NUM_TMU];
+} GrVertex;
+
+#define GR_VERTEX_X_OFFSET              0
+#define GR_VERTEX_Y_OFFSET              1
+#define GR_VERTEX_Z_OFFSET              2
+#define GR_VERTEX_R_OFFSET              3
+#define GR_VERTEX_G_OFFSET              4
+#define GR_VERTEX_B_OFFSET              5
+#define GR_VERTEX_OOZ_OFFSET            6
+#define GR_VERTEX_A_OFFSET              7
+#define GR_VERTEX_OOW_OFFSET            8
+
+#define GR_VERTEX_SOW_TMU0_OFFSET       9
+#define GR_VERTEX_TOW_TMU0_OFFSET       10
+#define GR_VERTEX_OOW_TMU0_OFFSET       11
+#define GR_VERTEX_SOW_TMU1_OFFSET       12
+#define GR_VERTEX_TOW_TMU1_OFFSET       13
+#define GR_VERTEX_OOW_TMU1_OFFSET       14
+
+#if (GLIDE_NUM_TMU > 2)
+#define GR_VERTEX_SOW_TMU2_OFFSET       15
+#define GR_VERTEX_TOW_TMU2_OFFSET       16
+#define GR_VERTEX_OOW_TMU2_OFFSET       17
+#endif
+
+typedef FxU32 GrLfbSrcFmt_t;
+#define GR_LFB_SRC_FMT_565          0x00
+#define GR_LFB_SRC_FMT_555          0x01
+#define GR_LFB_SRC_FMT_1555         0x02
+#define GR_LFB_SRC_FMT_888          0x04
+#define GR_LFB_SRC_FMT_8888         0x05
+#define GR_LFB_SRC_FMT_565_DEPTH    0x0c
+#define GR_LFB_SRC_FMT_555_DEPTH    0x0d
+#define GR_LFB_SRC_FMT_1555_DEPTH   0x0e
+#define GR_LFB_SRC_FMT_ZA16         0x0f
+#define GR_LFB_SRC_FMT_RLE16        0x80
+
+typedef FxI32 GrPassthruMode_t;
+#define GR_PASSTHRU_SHOW_VGA    0x0
+#define GR_PASSTHRU_SHOW_SST1   0x1
+
+typedef FxU32 GrHint_t;
+#define GR_HINTTYPE_MIN                 0
+#define GR_HINT_STWHINT                 0
+#define GR_HINT_FIFOCHECKHINT           1
+#define GR_HINT_FPUPRECISION            2
+#define GR_HINT_ALLOW_MIPMAP_DITHER     3
+#define GR_HINT_LFB_WRITE               4
+#define GR_HINT_LFB_PROTECT             5
+#define GR_HINT_LFB_RESET               6
+#define GR_HINTTYPE_MAX                 GR_HINT_LFB_RESET
+
+typedef FxU32 GrSTWHint_t;
+#define GR_STWHINT_W_DIFF_FBI   FXBIT(0)
+#define GR_STWHINT_W_DIFF_TMU0  FXBIT(1)
+#define GR_STWHINT_ST_DIFF_TMU0 FXBIT(2)
+#define GR_STWHINT_W_DIFF_TMU1  FXBIT(3)
+#define GR_STWHINT_ST_DIFF_TMU1 FXBIT(4)
+#define GR_STWHINT_W_DIFF_TMU2  FXBIT(5)
+#define GR_STWHINT_ST_DIFF_TMU2 FXBIT(6)
+
+typedef FxU32 GrControl_t;
+#define GR_CONTROL_ACTIVATE   0x1
+#define GR_CONTROL_DEACTIVATE 0x2
+#define GR_CONTROL_RESIZE     0x3
+#define GR_CONTROL_MOVE       0x4
+
+#define GR_GENERATE_FIFOCHECK_HINT_MASK(swHWM, swLWM) \
+  (((swHWM & 0xffff) << 16) | (swLWM & 0xffff))
+
+
+typedef struct {
+    GrTextureClampMode_t   sClampMode;
+    GrTextureClampMode_t   tClampMode;
+    GrMipMapMode_t         mipMapMode;
+    FxBool                 fLodBlend;
+    GrTextureFilterMode_t  minFilterMode;
+    GrTextureFilterMode_t  magFilterMode;
+    GrTextureCombineFnc_t  combineFunction;
+    GrCombineFunction_t    rgbCombineFunction;
+    GrCombineFactor_t      rgbCombineFactor;
+    GrCombineFunction_t    alphaCombineFunction;
+    GrCombineFactor_t      alphaCombineFactor;
+    FxBool                 fRgbCombineInvert;
+    FxBool                 fAlphaCombineInvert;
+    int                    iDetailBias;
+    FxU8                   bDetailScale;
+    FxFloat                fDetailMax;
+    FxFloat                fLodBias;
+    FxBool                 fMultibase;
+    GrNCCTable_t           iNccTable;
+    GrTexInfo              tSourceInfo;
+    FxU32                  dwStartAddress;
+    FxU32                  dwEvenOdd;
+    GuTexTable             tTable[3];
+
+    FxU32                  dwFreeMemBase;
+    GrMipMapId_t           mMipMapId;
+    GrMipMapId_t           rgNccMipMapId[2];
+    int                    iNextNccTable;
+} GlideTmuState;
+
+typedef struct _GrState_s {
+    int                    iRenderBuffer;
+    int                    fColorMaskRgb;
+    int                    fColorMaskAlpha;
+    int                    iCullMode;
+    int                    iOrigin;
+
+    int                    iDepthBufferMode;
+    int                    iDepthBufferFunction;
+    int                    iDepthMask;
+    int                    iDepthBiasLevel;
+
+    int                    fAuxWriteMask;
+    int                    fAlphaBufferEnabled;
+
+    int                    iAlphaBlendRgbSource;
+    int                    iAlphaBlendRgbDest;
+    int                    iAlphaBlendAlphaSource;
+    int                    iAlphaBlendAlphaDest;
+    int                    iAlphaTestFunction;
+    int                    iAlphaTestReferenceValue;
+    int                    fAlphaControlsITRGBLighting;
+
+    int                    iChromakeyMode;
+    GrColor_t              dwChromakeyValue;
+    FxU32                  dwClipMinX;
+    FxU32                  dwClipMinY;
+    FxU32                  dwClipMaxX;
+    FxU32                  dwClipMaxY;
+
+    int                    iColorCombineFunction;
+    int                    iColorCombineRgbFunction;
+    int                    iColorCombineRgbFactor;
+    int                    iColorCombineAlphaFunction;
+    int                    iColorCombineAlphaFactor;
+    int                    iColorCombineLocal;
+    int                    iColorCombineOther;
+    int                    bColorCombineInvert;
+    int                    bColorCombineDelta0Mode;
+    int                    iAlphaSource;
+    int                    iAlphaCombineFunction;
+    int                    iAlphaCombineFactor;
+    int                    iAlphaCombineLocal;
+    int                    iAlphaCombineOther;
+    int                    bAlphaCombineInvert;
+
+    int                    iDitherMode;
+    int                    iFogMode;
+    GrColor_t              dwFogColor;
+    GrFog_t                rgbFogTable[GR_FOG_TABLE_SIZE];
+    FxFloat                fGammaCorrection;
+    GrColor_t              dwConstantColor;
+
+    GlideTmuState          tmuState[GLIDE_NUM_TMU];
+
+    GrAlpha_t              bLfbConstantAlpha;
+    FxU16                  wLfbConstantDepth;
+    int                    fLfbSwizzleBytes;
+    int                    fLfbSwapWords;
+    int                    iLfbWriteColorFormat;
+} GrState;
+
+#ifdef __cplusplus
+
+class Direct3D11Display;
+
+class Voodoo2Board;
+
+class GlideSst
+{
+public:
+	GlideSst();
+	~GlideSst();
+
+	static GlideSst& Current();
+
+	static GlideSst& Board(int iBoard);
+
+	static constexpr int ciMipMapCount = 1024;
+
+	static constexpr int ciWindowTitleBufferChars = 128;
+	static constexpr int ciWindowTitleMaxChars = 112;
+
+
+	int iGlideInitCount;
+	int iBoardSelected;
+	int iWindowOpenCount;
+	int iWindowResolution;
+	int iWindowRefresh;
+	int iWindowColorFormat;
+	int iWindowOrigin;
+	int iColorBuffers;
+	int iAuxBuffers;
+	int iOrigin;
+	int bShamelessPlug;
+
+	int iRenderBuffer;
+	int fColorMaskRgb;
+	int fColorMaskAlpha;
+	int iCullMode;
+
+	int iDepthBufferMode;
+	int iDepthBufferFunction;
+	int iDepthMask;
+	int iDepthBiasLevel;
+
+	int fAuxWriteMask;
+	int fAlphaBufferEnabled;
+
+	int iAlphaBlendRgbSource;
+	int iAlphaBlendRgbDest;
+	int iAlphaBlendAlphaSource;
+	int iAlphaBlendAlphaDest;
+	int iAlphaTestFunction;
+	int iAlphaTestReferenceValue;
+	int fAlphaControlsITRGBLighting;
+
+	int iChromakeyMode;
+	GrColor_t dwChromakeyValue;
+	FxU32 dwClipMinX;
+	FxU32 dwClipMinY;
+	FxU32 dwClipMaxX;
+	FxU32 dwClipMaxY;
+
+	int iColorCombineFunction;
+	int iColorCombineRgbFunction;
+	int iColorCombineRgbFactor;
+	int iColorCombineAlphaFunction;
+	int iColorCombineAlphaFactor;
+	int iColorCombineLocal;
+	int iColorCombineOther;
+	int bColorCombineInvert;
+	int bColorCombineDelta0Mode;
+	int iAlphaSource;
+	int iAlphaCombineFunction;
+	int iAlphaCombineFactor;
+	int iAlphaCombineLocal;
+	int iAlphaCombineOther;
+	int bAlphaCombineInvert;
+
+	int iDitherMode;
+	int iFogMode;
+	GrColor_t dwFogColor;
+	int iFogTableCount;
+	GrFog_t rgbFogTable[GR_FOG_TABLE_SIZE];
+	FxFloat fGammaCorrection;
+	GrColor_t dwConstantColor;
+
+	GlideTmuState tmuState[GLIDE_NUM_TMU];
+	int iTableCount;
+	int iLastTableKind;
+	int iMipMapCount;
+	int iSourceCount;
+	int iTexCombineChip;
+
+	GrMipMapInfo rgMipMapInfo[ciMipMapCount];
+	FxU32 dwFreeMipMapId;
+
+	GrAlpha_t bLfbConstantAlpha;
+	FxU16 wLfbConstantDepth;
+	int fLfbSwizzleBytes;
+	int fLfbSwapWords;
+	int iLfbWriteColorFormat;
+
+	int iLockCount;
+	int iUnlockCount;
+	int iLastLockType;
+	int iLastLockBuffer;
+	int iLastLockWriteMode;
+	int iLastLockOrigin;
+	int bLastLockPixelPipeline;
+	int iLastUnlockType;
+	int iLastUnlockBuffer;
+
+	int iSwapCount;
+	int iLastSwapInterval;
+	unsigned long long qwSwapReportTick;
+	int iSwapReportCount;
+	int iClearCount;
+	GrColor_t dwClearColor;
+	GrAlpha_t bClearAlpha;
+	FxU16 wClearDepth;
+
+	FxU32 dwPointsDrawn;
+	FxU32 dwLinesDrawn;
+	FxU32 dwTrisProcessed;
+	FxU32 dwTrisDrawn;
+	FxU32 dwPolygonsDrawn;
+
+	int iHintType;
+	FxU32 dwHintMask;
+	GrErrorCallbackFnc_t pfnErrorCallback;
+	FxU32 dwLastControlCode;
+	FxU32 dwSplashFrame;
+
+	int iResolutionMode;
+	int iHighScale;
+	int bPresentInWindow;
+	int iMemoryMode;
+	FxU32 dwInfiniteTextureMB;
+	wchar_t rgwWindowTitle[ciWindowTitleBufferChars];
+
+	void Reset(void);
+
+	void CloseBoard(void);
+
+	void SetDrawingDefaults(void);
+
+	static void SetHeadless(int bHeadless);
+
+	void ResolutionMode(FxI32 iMode);
+	void HighResolutionScaling(FxI32 iScaling);
+	void WindowMode(FxBool bWantsWindow);
+
+	void WindowTitle(const wchar_t *pWindowTitle);
+
+	void MemoryMode(FxI32 iMode, FxU32 dwTextureMemoryMegabytes);
+
+	FxU32 TmuMemoryBytes(void) const;
+
+
+	void Init(void);
+	void Shutdown(void);
+	void GetVersion(char *strVersion) const;
+	void GetState(GrState *ptrState) const;
+	void SetState(const GrState *ptrState);
+	void ShamelessPlug(FxBool bOn);
+	void Hints(GrHint_t iType, FxU32 dwMask);
+	void ErrorSetCallback(GrErrorCallbackFnc_t pfnCallback);
+
+	int QueryHardware(GrHwConfiguration *ptrHardwareConfig);
+	int QueryBoards(GrHwConfiguration *ptrHardwareConfig);
+	void Select(int iBoard);
+	FxBool WinOpen(FxU32 dwWindow, GrScreenResolution_t iResolution, GrScreenRefresh_t iRefresh,
+	    GrColorFormat_t iColorFormat, GrOriginLocation_t iOriginLocation, int iColorBufferCount, int iAuxBufferCount);
+	void WinClose(void);
+	int Control(FxU32 dwCode);
+	void Origin(GrOriginLocation_t iLocation);
+	FxBool IsBusy(void) const;
+	FxBool VRetraceOn(void) const;
+	FxU32 VideoLine(void) const;
+	void Idle(void);
+	FxU32 ScreenWidth(void) const;
+	FxU32 ScreenHeight(void) const;
+	FxU32 Status(void) const;
+	void PerfStats(GrSstPerfStats_t *ptrStats);
+	void ResetPerfStats(void);
+	void ResetTriStats(void);
+	void TriStats(FxU32 *pdwTrisProcessed, FxU32 *pdwTrisDrawn) const;
+
+	void RenderBuffer(GrBuffer_t iBuffer);
+	void ColorMask(FxBool fRgb, FxBool fAlpha);
+	int BufferNumPending(void) const;
+	void BufferSwap(int iSwapInterval);
+	void BufferClear(GrColor_t dwColor, GrAlpha_t bAlpha, FxU16 wDepth);
+
+	void ReportFrameRate(void);
+
+	void DepthBufferMode(GrDepthBufferMode_t iMode);
+	void DepthBufferFunction(GrCmpFnc_t iFunction);
+	void DepthMask(FxBool bMask);
+	void DepthBiasLevel(FxI16 iLevel);
+	void AlphaBlendFunction(GrAlphaBlendFnc_t iRgbSource, GrAlphaBlendFnc_t iRgbDest,
+	    GrAlphaBlendFnc_t iAlphaSource, GrAlphaBlendFnc_t iAlphaDest);
+	void AlphaCombine(GrCombineFunction_t iFunction, GrCombineFactor_t iFactor,
+	    GrCombineLocal_t iLocal, GrCombineOther_t iOther, FxBool bInvert);
+	void AlphaControlsITRGBLighting(FxBool bEnable);
+	void AlphaTestFunction(GrCmpFnc_t iFunction);
+	void AlphaTestReferenceValue(GrAlpha_t bValue);
+	void ChromakeyMode(GrChromakeyMode_t iMode);
+	void ChromakeyValue(GrColor_t dwValue);
+	void ClipWindow(FxU32 dwMinX, FxU32 dwMinY, FxU32 dwMaxX, FxU32 dwMaxY);
+	void ColorCombine(GrCombineFunction_t iFunction, GrCombineFactor_t iFactor,
+	    GrCombineLocal_t iLocal, GrCombineOther_t iOther, FxBool bInvert);
+	void ColorCombineDelta0Mode(FxBool bDelta0Mode);
+	void CullMode(GrCullMode_t iMode);
+	void ConstantColorValue(GrColor_t dwValue);
+	void ConstantColorValue4(float fAlpha, float fRed, float fGreen, float fBlue);
+	void DisableAllEffects(void);
+	void DitherMode(GrDitherMode_t iMode);
+	void FogColorValue(GrColor_t dwColorValue);
+	void FogMode(GrFogMode_t iMode);
+	void FogTable(const GrFog_t *ptrTable);
+	void GammaCorrectionValue(float fValue);
+	void Splash(float fX, float fY, float fWidth, float fHeight, FxU32 dwFrame);
+
+	GrColor_t SwizzleColor(GrColor_t dwColor) const;
+
+	FxU32 TexMinAddress(GrChipID_t iChip) const;
+	FxU32 TexMaxAddress(GrChipID_t iChip) const;
+	void TexNCCTable(GrChipID_t iChip, GrNCCTable_t iTable);
+	void TexSource(GrChipID_t iChip, FxU32 dwStartAddress, FxU32 dwEvenOdd, const GrTexInfo *ptrInfo);
+	void TexClampMode(GrChipID_t iChip, GrTextureClampMode_t iSClampMode, GrTextureClampMode_t iTClampMode);
+	void TexCombine(GrChipID_t iChip, GrCombineFunction_t iRgbFunction, GrCombineFactor_t iRgbFactor,
+	    GrCombineFunction_t iAlphaFunction, GrCombineFactor_t iAlphaFactor,
+	    FxBool bRgbInvert, FxBool bAlphaInvert);
+	void TexCombineFunction(GrChipID_t iChip, GrTextureCombineFnc_t iFunction);
+	void TexDetailControl(GrChipID_t iChip, int iLodBias, FxU8 bDetailScale, float fDetailMax);
+	void TexFilterMode(GrChipID_t iChip, GrTextureFilterMode_t iMinFilterMode, GrTextureFilterMode_t iMagFilterMode);
+	void TexLodBiasValue(GrChipID_t iChip, float fBias);
+	void TexDownloadMipMap(GrChipID_t iChip, FxU32 dwStartAddress, FxU32 dwEvenOdd, const GrTexInfo *ptrInfo);
+	void TexDownloadMipMapLevel(GrChipID_t iChip, FxU32 dwStartAddress, GrLOD_t thisLod,
+	    GrLOD_t largeLod, GrAspectRatio_t aspectRatio, GrTextureFormat_t iFormat,
+	    FxU32 dwEvenOdd, void *pvData);
+	void TexDownloadMipMapLevelPartial(GrChipID_t iChip, FxU32 dwStartAddress, GrLOD_t thisLod,
+	    GrLOD_t largeLod, GrAspectRatio_t aspectRatio, GrTextureFormat_t iFormat,
+	    FxU32 dwEvenOdd, void *pvData, int iStart, int iEnd);
+	void TexDownloadTable(GrChipID_t iChip, GrTexTable_t iTableKind, void *pvTable);
+	void TexDownloadTablePartial(GrChipID_t iChip, GrTexTable_t iTableKind, void *pvTable,
+	    int iStart, int iEnd);
+	void TexMipMapMode(GrChipID_t iChip, GrMipMapMode_t iMode, FxBool bLodBlend);
+	void TexMultibase(GrChipID_t iChip, FxBool bEnable);
+	void TexMultibaseAddress(GrChipID_t iChip, GrTexBaseRange_t iRange, FxU32 dwStartAddress,
+	    FxU32 dwEvenOdd, const GrTexInfo *ptrInfo);
+	void CheckForRoom(FxI32 iCount);
+
+	GrMipMapId_t MipMapAllocate(GrChipID_t iChip, FxU8 bOddEvenMask, int iWidth, int iHeight,
+	    GrTextureFormat_t iFormat, GrMipMapMode_t iMipMapMode, GrLOD_t iSmallLod, GrLOD_t iLargeLod,
+	    GrAspectRatio_t iAspect, GrTextureClampMode_t iSClampMode, GrTextureClampMode_t iTClampMode,
+	    GrTextureFilterMode_t iMinFilterMode, GrTextureFilterMode_t iMagFilterMode,
+	    float fLodBias, FxBool bTrilinear);
+	FxBool MipMapChangeAttributes(GrMipMapId_t mmid, int iWidth, int iHeight, GrTextureFormat_t iFormat,
+	    GrMipMapMode_t iMipMapMode, GrLOD_t iSmallLod, GrLOD_t iLargeLod, GrAspectRatio_t iAspect,
+	    GrTextureClampMode_t iSClampMode, GrTextureClampMode_t iTClampMode,
+	    GrTextureFilterMode_t iMinFilterMode, GrTextureFilterMode_t iMagFilterMode);
+	GrMipMapId_t MipMapCurrentMipMap(GrChipID_t iChip);
+	GrMipMapInfo* MipMapAttributes(GrMipMapId_t mmid);
+	FxU32 MipMapMemQueryAvail(GrChipID_t iChip);
+	void MipMapMemReset(void);
+	void MipMapDownload(GrMipMapId_t mmid, const void *pvSrc, const GuNccTable *ptrTable);
+	void MipMapDownloadLevel(GrMipMapId_t mmid, GrLOD_t iLod, const void **ppvSrc);
+	void MipMapSource(GrMipMapId_t mmid);
+
+	int LfbLock(GrLock_t iType, GrBuffer_t iBuffer, GrLfbWriteMode_t iWriteMode,
+	    GrOriginLocation_t iOriginLocation, FxBool bPixelPipeline, GrLfbInfo_t *ptrInfo);
+	int LfbUnlock(GrLock_t iType, GrBuffer_t iBuffer);
+	void LfbConstantAlpha(GrAlpha_t bAlpha);
+	void LfbConstantDepth(FxU16 wDepth);
+	void LfbWriteColorSwizzle(FxBool fSwizzleBytes, FxBool fSwapWords);
+	void LfbWriteColorFormat(GrColorFormat_t iColorFormat);
+	int LfbWriteRegion(GrBuffer_t iBuffer, FxU32 dwX, FxU32 dwY, GrLfbSrcFmt_t iFormat,
+	    FxU32 dwWidth, FxU32 dwHeight, FxI32 iStride, void *pvData);
+	int LfbReadRegion(GrBuffer_t iBuffer, FxU32 dwX, FxU32 dwY, FxU32 dwWidth, FxU32 dwHeight,
+	    FxU32 dwStride, void *pvData);
+
+	void DrawPoint(const GrVertex *ptrPoint);
+	void DrawLine(const GrVertex *ptrV1, const GrVertex *ptrV2);
+	void DrawTriangle(const GrVertex *ptrA, const GrVertex *ptrB, const GrVertex *ptrC);
+	void DrawPolygon(int iVertexCount, const int *rgiList, const GrVertex *rgVertices);
+	void DrawPolygonVertexList(int iVertexCount, const GrVertex *rgVertices);
+	void DrawPlanarPolygon(int iVertexCount, const int *rgiList, const GrVertex *rgVertices);
+	void DrawPlanarPolygonVertexList(int iVertexCount, const GrVertex *rgVertices);
+	void AADrawLine(const GrVertex *ptrV1, const GrVertex *ptrV2);
+	void AADrawPoint(const GrVertex *ptrPoint);
+	void AADrawPolygon(int iVertexCount, const int *rgiList, const GrVertex *rgVertices);
+	void AADrawPolygonVertexList(int iVertexCount, const GrVertex *rgVertices);
+	void AADrawTriangle(const GrVertex *ptrA, const GrVertex *ptrB, const GrVertex *ptrC,
+	    FxBool bAbAntialias, FxBool bBcAntialias, FxBool bCaAntialias);
+
+	Direct3D11Display* Display(void);
+
+	Voodoo2Board* Voodoo(void);
+
+private:
+	void InitState(void);
+
+	void FillFrameBuffer(GrColor_t dwColor);
+
+	void DrawPlanarFan(int iVertexCount, const int *rgiList, const GrVertex *rgVertices);
+
+	Direct3D11Display* display;
+
+	Voodoo2Board* board;
+};
+
+#endif
+
+#ifndef FX_GLIDE_NO_FUNC_PROTO
+
+
+FX_ENTRY void FX_CALL
+grDrawPlanarPolygon( int nverts, const int ilist[], const GrVertex vlist[] );
+
+FX_ENTRY void FX_CALL
+grDrawPlanarPolygonVertexList( int nverts, const GrVertex vlist[] );
+
+FX_ENTRY void FX_CALL
+grDrawPolygon( int nverts, const int ilist[], const GrVertex vlist[] );
+
+FX_ENTRY void FX_CALL
+grDrawPolygonVertexList( int nverts, const GrVertex vlist[] );
+
+FX_ENTRY void FX_CALL
+grDrawPoint( const GrVertex *pt );
+
+FX_ENTRY void FX_CALL
+grDrawLine( const GrVertex *v1, const GrVertex *v2 );
+
+FX_ENTRY void FX_CALL
+grDrawTriangle( const GrVertex *a, const GrVertex *b, const GrVertex *c );
+
+FX_ENTRY void FX_CALL
+grBufferClear( GrColor_t color, GrAlpha_t alpha, FxU16 depth );
+
+FX_ENTRY int FX_CALL
+grBufferNumPending( void );
+
+FX_ENTRY void FX_CALL
+grBufferSwap( int swap_interval );
+
+FX_ENTRY void FX_CALL
+grRenderBuffer( GrBuffer_t buffer );
+
+typedef void (*GrErrorCallbackFnc_t)( const char *string, FxBool fatal );
+
+FX_ENTRY void FX_CALL
+grErrorSetCallback( GrErrorCallbackFnc_t fnc );
+
+FX_ENTRY void FX_CALL
+grSstIdle(void);
+
+FX_ENTRY FxU32 FX_CALL
+grSstVideoLine( void );
+
+FX_ENTRY FxBool FX_CALL
+grSstVRetraceOn( void );
+
+FX_ENTRY FxBool FX_CALL
+grSstIsBusy( void );
+
+FX_ENTRY FxBool FX_CALL
+grSstWinOpen(
+          FxU32                hWnd,
+          GrScreenResolution_t screen_resolution,
+          GrScreenRefresh_t    refresh_rate,
+          GrColorFormat_t      color_format,
+          GrOriginLocation_t   origin_location,
+          int                  nColBuffers,
+          int                  nAuxBuffers);
+
+FX_ENTRY void FX_CALL
+grSstWinClose( void );
+
+FX_ENTRY FxBool FX_CALL
+grSstControl( FxU32 code );
+
+FX_ENTRY FxBool FX_CALL
+grSstQueryHardware( GrHwConfiguration *hwconfig );
+
+FX_ENTRY FxBool FX_CALL
+grSstQueryBoards( GrHwConfiguration *hwconfig );
+
+FX_ENTRY void FX_CALL
+grSstOrigin(GrOriginLocation_t  origin);
+
+FX_ENTRY void FX_CALL
+grSstSelect( int which_sst );
+
+FX_ENTRY FxU32 FX_CALL
+grSstScreenHeight( void );
+
+FX_ENTRY FxU32 FX_CALL
+grSstScreenWidth( void );
+
+FX_ENTRY FxU32 FX_CALL
+grSstStatus( void );
+
+FX_ENTRY void FX_CALL
+grSstPerfStats(GrSstPerfStats_t *pStats);
+
+FX_ENTRY void FX_CALL
+grSstResetPerfStats(void);
+
+FX_ENTRY void FX_CALL
+grResetTriStats();
+
+FX_ENTRY void FX_CALL
+grTriStats(FxU32 *trisProcessed, FxU32 *trisDrawn);
+
+FX_ENTRY void FX_CALL
+grAlphaBlendFunction(
+                     GrAlphaBlendFnc_t rgb_sf,   GrAlphaBlendFnc_t rgb_df,
+                     GrAlphaBlendFnc_t alpha_sf, GrAlphaBlendFnc_t alpha_df
+                     );
+
+FX_ENTRY void FX_CALL
+grAlphaCombine(
+               GrCombineFunction_t function, GrCombineFactor_t factor,
+               GrCombineLocal_t local, GrCombineOther_t other,
+               FxBool invert
+               );
+
+FX_ENTRY void FX_CALL
+grAlphaControlsITRGBLighting( FxBool enable );
+
+FX_ENTRY void FX_CALL
+grAlphaTestFunction( GrCmpFnc_t function );
+
+FX_ENTRY void FX_CALL
+grAlphaTestReferenceValue( GrAlpha_t value );
+
+FX_ENTRY void FX_CALL
+grChromakeyMode( GrChromakeyMode_t mode );
+
+FX_ENTRY void FX_CALL
+grChromakeyValue( GrColor_t value );
+
+FX_ENTRY void FX_CALL
+grClipWindow( FxU32 minx, FxU32 miny, FxU32 maxx, FxU32 maxy );
+
+FX_ENTRY void FX_CALL
+grColorCombine(
+               GrCombineFunction_t function, GrCombineFactor_t factor,
+               GrCombineLocal_t local, GrCombineOther_t other,
+               FxBool invert );
+
+FX_ENTRY void FX_CALL
+grColorMask( FxBool rgb, FxBool a );
+
+FX_ENTRY void FX_CALL
+grCullMode( GrCullMode_t mode );
+
+FX_ENTRY void FX_CALL
+grConstantColorValue( GrColor_t value );
+
+FX_ENTRY void FX_CALL
+grConstantColorValue4( float a, float r, float g, float b );
+
+FX_ENTRY void FX_CALL
+grDepthBiasLevel( FxI16 level );
+
+FX_ENTRY void FX_CALL
+grDepthBufferFunction( GrCmpFnc_t function );
+
+FX_ENTRY void FX_CALL
+grDepthBufferMode( GrDepthBufferMode_t mode );
+
+FX_ENTRY void FX_CALL
+grDepthMask( FxBool mask );
+
+FX_ENTRY void FX_CALL
+grDisableAllEffects( void );
+
+FX_ENTRY void FX_CALL
+grDitherMode( GrDitherMode_t mode );
+
+FX_ENTRY void FX_CALL
+grFogColorValue( GrColor_t fogcolor );
+
+FX_ENTRY void FX_CALL
+grFogMode( GrFogMode_t mode );
+
+FX_ENTRY void FX_CALL
+grFogTable( const GrFog_t ft[] );
+
+FX_ENTRY void FX_CALL
+grGammaCorrectionValue( float value );
+
+FX_ENTRY void FX_CALL
+grSplash(float x, float y, float width, float height, FxU32 frame);
+
+FX_ENTRY FxU32 FX_CALL
+grTexCalcMemRequired(
+                     GrLOD_t lodmin, GrLOD_t lodmax,
+                     GrAspectRatio_t aspect, GrTextureFormat_t fmt);
+
+FX_ENTRY FxU32 FX_CALL
+grTexTextureMemRequired( FxU32     evenOdd,
+                         GrTexInfo *info   );
+
+FX_ENTRY FxU32 FX_CALL
+grTexMinAddress( GrChipID_t tmu );
+
+FX_ENTRY FxU32 FX_CALL
+grTexMaxAddress( GrChipID_t tmu );
+
+FX_ENTRY void FX_CALL
+grTexNCCTable( GrChipID_t tmu, GrNCCTable_t table );
+
+FX_ENTRY void FX_CALL
+grTexSource( GrChipID_t tmu,
+             FxU32      startAddress,
+             FxU32      evenOdd,
+             GrTexInfo  *info );
+
+FX_ENTRY void FX_CALL
+grTexClampMode(
+               GrChipID_t tmu,
+               GrTextureClampMode_t s_clampmode,
+               GrTextureClampMode_t t_clampmode
+               );
+
+FX_ENTRY void FX_CALL
+grTexCombine(
+             GrChipID_t tmu,
+             GrCombineFunction_t rgb_function,
+             GrCombineFactor_t rgb_factor,
+             GrCombineFunction_t alpha_function,
+             GrCombineFactor_t alpha_factor,
+             FxBool rgb_invert,
+             FxBool alpha_invert
+             );
+
+FX_ENTRY void FX_CALL
+grTexCombineFunction(
+                     GrChipID_t tmu,
+                     GrTextureCombineFnc_t fnc
+                     );
+
+FX_ENTRY void FX_CALL
+grTexDetailControl(
+                   GrChipID_t tmu,
+                   int lod_bias,
+                   FxU8 detail_scale,
+                   float detail_max
+                   );
+
+FX_ENTRY void FX_CALL
+grTexFilterMode(
+                GrChipID_t tmu,
+                GrTextureFilterMode_t minfilter_mode,
+                GrTextureFilterMode_t magfilter_mode
+                );
+
+FX_ENTRY void FX_CALL
+grTexLodBiasValue(GrChipID_t tmu, float bias );
+
+FX_ENTRY void FX_CALL
+grTexDownloadMipMap( GrChipID_t tmu,
+                     FxU32      startAddress,
+                     FxU32      evenOdd,
+                     GrTexInfo  *info );
+
+FX_ENTRY void FX_CALL
+grTexDownloadMipMapLevel( GrChipID_t        tmu,
+                          FxU32             startAddress,
+                          GrLOD_t           thisLod,
+                          GrLOD_t           largeLod,
+                          GrAspectRatio_t   aspectRatio,
+                          GrTextureFormat_t format,
+                          FxU32             evenOdd,
+                          void              *data );
+
+FX_ENTRY void FX_CALL
+grTexDownloadMipMapLevelPartial( GrChipID_t        tmu,
+                                 FxU32             startAddress,
+                                 GrLOD_t           thisLod,
+                                 GrLOD_t           largeLod,
+                                 GrAspectRatio_t   aspectRatio,
+                                 GrTextureFormat_t format,
+                                 FxU32             evenOdd,
+                                 void              *data,
+                                 int               start,
+                                 int               end );
+
+FX_ENTRY void FX_CALL
+ConvertAndDownloadRle( GrChipID_t        tmu,
+                        FxU32             startAddress,
+                        GrLOD_t           thisLod,
+                        GrLOD_t           largeLod,
+                        GrAspectRatio_t   aspectRatio,
+                        GrTextureFormat_t format,
+                        FxU32             evenOdd,
+                        FxU8              *bm_data,
+                        long              bm_h,
+                        FxU32             u0,
+                        FxU32             v0,
+                        FxU32             width,
+                        FxU32             height,
+                        FxU32             dest_width,
+                        FxU32             dest_height,
+                        FxU16             *tlut);
+
+FX_ENTRY void FX_CALL
+grCheckForRoom(FxI32 n);
+
+FX_ENTRY void FX_CALL
+grTexDownloadTable( GrChipID_t   tmu,
+                    GrTexTable_t type,
+                    void         *data );
+
+FX_ENTRY void FX_CALL
+grTexDownloadTablePartial( GrChipID_t   tmu,
+                           GrTexTable_t type,
+                           void         *data,
+                           int          start,
+                           int          end );
+
+FX_ENTRY void FX_CALL
+grTexMipMapMode( GrChipID_t     tmu,
+                 GrMipMapMode_t mode,
+                 FxBool         lodBlend );
+
+FX_ENTRY void FX_CALL
+grTexMultibase( GrChipID_t tmu,
+                FxBool     enable );
+
+FX_ENTRY void FX_CALL
+grTexMultibaseAddress( GrChipID_t       tmu,
+                       GrTexBaseRange_t range,
+                       FxU32            startAddress,
+                       FxU32            evenOdd,
+                       GrTexInfo        *info );
+
+FX_ENTRY GrMipMapId_t FX_CALL
+guTexAllocateMemory(
+                    GrChipID_t tmu,
+                    FxU8 odd_even_mask,
+                    int width, int height,
+                    GrTextureFormat_t fmt,
+                    GrMipMapMode_t mm_mode,
+                    GrLOD_t smallest_lod, GrLOD_t largest_lod,
+                    GrAspectRatio_t aspect,
+                    GrTextureClampMode_t s_clamp_mode,
+                    GrTextureClampMode_t t_clamp_mode,
+                    GrTextureFilterMode_t minfilter_mode,
+                    GrTextureFilterMode_t magfilter_mode,
+                    float lod_bias,
+                    FxBool trilinear
+                    );
+
+FX_ENTRY FxBool FX_CALL
+guTexChangeAttributes(
+                      GrMipMapId_t mmid,
+                      int width, int height,
+                      GrTextureFormat_t fmt,
+                      GrMipMapMode_t mm_mode,
+                      GrLOD_t smallest_lod, GrLOD_t largest_lod,
+                      GrAspectRatio_t aspect,
+                      GrTextureClampMode_t s_clamp_mode,
+                      GrTextureClampMode_t t_clamp_mode,
+                      GrTextureFilterMode_t minFilterMode,
+                      GrTextureFilterMode_t magFilterMode
+                      );
+
+FX_ENTRY void FX_CALL
+guTexCombineFunction(
+                     GrChipID_t tmu,
+                     GrTextureCombineFnc_t fnc
+                     );
+
+FX_ENTRY GrMipMapId_t FX_CALL
+guTexGetCurrentMipMap( GrChipID_t tmu );
+
+FX_ENTRY GrMipMapInfo * FX_CALL
+guTexGetMipMapInfo( GrMipMapId_t mmid );
+
+FX_ENTRY FxU32 FX_CALL
+guTexMemQueryAvail( GrChipID_t tmu );
+
+FX_ENTRY void FX_CALL
+guTexMemReset( void );
+
+FX_ENTRY void FX_CALL
+guTexDownloadMipMap(
+                    GrMipMapId_t mmid,
+                    const void *src,
+                    const GuNccTable *table
+                    );
+
+FX_ENTRY void FX_CALL
+guTexDownloadMipMapLevel(
+                         GrMipMapId_t mmid,
+                         GrLOD_t lod,
+                         const void **src
+                         );
+
+FX_ENTRY void FX_CALL
+guTexSource( GrMipMapId_t id );
+
+
+FX_ENTRY FxBool FX_CALL
+grLfbLock( GrLock_t type, GrBuffer_t buffer, GrLfbWriteMode_t writeMode,
+           GrOriginLocation_t origin, FxBool pixelPipeline,
+           GrLfbInfo_t *info );
+
+FX_ENTRY FxBool FX_CALL
+grLfbUnlock( GrLock_t type, GrBuffer_t buffer );
+
+FX_ENTRY void FX_CALL
+grLfbConstantAlpha( GrAlpha_t alpha );
+
+FX_ENTRY void FX_CALL
+grLfbConstantDepth( FxU16 depth );
+
+FX_ENTRY void FX_CALL
+grLfbWriteColorSwizzle(FxBool swizzleBytes, FxBool swapWords);
+
+FX_ENTRY void FX_CALL
+grLfbWriteColorFormat(GrColorFormat_t colorFormat);
+
+FX_ENTRY FxBool FX_CALL
+grLfbWriteRegion( GrBuffer_t dst_buffer,
+                  FxU32 dst_x, FxU32 dst_y,
+                  GrLfbSrcFmt_t src_format,
+                  FxU32 src_width, FxU32 src_height,
+                  FxI32 src_stride, void *src_data );
+
+FX_ENTRY FxBool FX_CALL
+grLfbReadRegion( GrBuffer_t src_buffer,
+                 FxU32 src_x, FxU32 src_y,
+                 FxU32 src_width, FxU32 src_height,
+                 FxU32 dst_stride, void *dst_data );
+
+
+FX_ENTRY void FX_CALL
+grAADrawLine(const GrVertex *v1, const GrVertex *v2);
+
+FX_ENTRY void FX_CALL
+grAADrawPoint(const GrVertex *pt );
+
+FX_ENTRY void FX_CALL
+grAADrawPolygon(const int nverts, const int ilist[], const GrVertex vlist[]);
+
+FX_ENTRY void FX_CALL
+grAADrawPolygonVertexList(const int nverts, const GrVertex vlist[]);
+
+FX_ENTRY void FX_CALL
+grAADrawTriangle(
+                 const GrVertex *a, const GrVertex *b, const GrVertex *c,
+                 FxBool ab_antialias, FxBool bc_antialias, FxBool ca_antialias
+                 );
+
+FX_ENTRY void FX_CALL
+grGlideInit( void );
+
+FX_ENTRY void FX_CALL
+grGlideShutdown( void );
+
+FX_ENTRY void FX_CALL
+grGlideGetVersion( char version[80] );
+
+FX_ENTRY void FX_CALL
+grGlideGetState( GrState *state );
+
+FX_ENTRY void FX_CALL
+grGlideSetState( const GrState *state );
+
+FX_ENTRY void FX_CALL
+grGlideShamelessPlug(const FxBool on);
+
+FX_ENTRY void FX_CALL
+grHints(GrHint_t hintType, FxU32 hintMask);
+
+#endif
+
+#ifdef __cplusplus
+}
+#endif
+
+#include "glideutl.h"
+
+#endif

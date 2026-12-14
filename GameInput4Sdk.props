@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GameInput4Sdk.props - The GameInput 4 SDK locations, for the GameInput emulation layer and
+     for every project that links it. The GameInput 4 library is a static library that carries
+     the API the layer is written against and loads the operating system GameInput runtime by
+     itself, and a static library carries no dependency of its own into a link, so the project
+     that links the layer names this library as its link input and names no GameInput import
+     library of the operating system. Import this sheet from a project after Microsoft.Cpp.props,
+     with a path relative to the project, then name $(GameInput4SdkLibrary) in the link inputs and
+     $(GameInput4SdkDir)\include in the include directories. Every path in this sheet is written
+     relative to the sheet, so no machine's paths are named here: the SDK folder sits beside the
+     folder that holds the Emulation solution. A machine with the SDK elsewhere overrides every
+     property here on the MSBuild command line, with /p:GameInput4SdkDir=the SDK folder. -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <GameInput4SdkDir Condition="'$(GameInput4SdkDir)' == ''">$(MSBuildThisFileDirectory)..\SDKs\GameInput4</GameInput4SdkDir>
+    <GameInput4LibPlatform Condition="'$(Platform)' == 'Win32'">x86</GameInput4LibPlatform>
+    <GameInput4LibPlatform Condition="'$(Platform)' == 'x64'">x64</GameInput4LibPlatform>
+    <GameInput4LibPlatform Condition="'$(Platform)' == 'ARM64'">arm64</GameInput4LibPlatform>
+    <GameInput4SdkLibrary>$(GameInput4SdkDir)\lib\$(GameInput4LibPlatform)\GameInput.lib</GameInput4SdkLibrary>
+  </PropertyGroup>
+  <!-- The GameInput 4 header is not the header of the operating system's Windows SDK: the two
+       declare the API differently. With no SDK include directory the compiler quietly takes the
+       Windows SDK header, and the project fails as a flood of signature mismatches rather than as
+       a missing header, so a location with no header of its own is reported here. -->
+  <Target Name="ValidateGameInput4SdkLocation" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('$(GameInput4SdkDir)\include\GameInput.h')"
+           Text="No GameInput 4 SDK header at '$(GameInput4SdkDir)\include\GameInput.h'. Import this sheet from a project of the Emulation solution tree, or build with /p:GameInput4SdkDir=the folder of your GameInput 4 SDK." />
+  </Target>
+</Project>

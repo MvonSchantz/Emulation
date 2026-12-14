@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{D78B9446-75A4-B0E8-EEE8-C1B54ABA993A}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>EmulationTest</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectSubType>NativeUnitTestProject</ProjectSubType>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="$(ProjectDir)..\GameInput4Sdk.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(ProjectDir)$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>$(ProjectDir)$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(ProjectDir)$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(ProjectDir)$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;$(ProjectDir)..\WatcomDos;$(ProjectDir)..\Dos;$(ProjectDir)..\KeyboardGameInput;$(ProjectDir)..\GameInput;$(ProjectDir)..\GamePort;$(ProjectDir)..\XAudio2;$(ProjectDir)..\Iso9660;$(ProjectDir)..\Smacker;$(ProjectDir)..\MilesSound;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_DEBUG;_CRT_SECURE_NO_WARNINGS;DIRECT_FRAME_SEEK;$(ExtraDefinitions);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <UseFullPaths>true</UseFullPaths>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>$(GameInput4SdkLibrary);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;$(ProjectDir)..\WatcomDos;$(ProjectDir)..\Dos;$(ProjectDir)..\KeyboardGameInput;$(ProjectDir)..\GameInput;$(ProjectDir)..\GamePort;$(ProjectDir)..\XAudio2;$(ProjectDir)..\Iso9660;$(ProjectDir)..\Smacker;$(ProjectDir)..\MilesSound;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CRT_SECURE_NO_WARNINGS;DIRECT_FRAME_SEEK;$(ExtraDefinitions);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <UseFullPaths>true</UseFullPaths>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>$(GameInput4SdkLibrary);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <!-- The Dos emulation layer's cooperative resume stub switches ESP, so the image cannot carry a safe SEH table. -->
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;$(ProjectDir)..\WatcomDos;$(ProjectDir)..\Dos;$(ProjectDir)..\KeyboardGameInput;$(ProjectDir)..\GameInput;$(ProjectDir)..\GamePort;$(ProjectDir)..\XAudio2;$(ProjectDir)..\Iso9660;$(ProjectDir)..\Smacker;$(ProjectDir)..\MilesSound;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CRT_SECURE_NO_WARNINGS;DIRECT_FRAME_SEEK;$(ExtraDefinitions);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <UseFullPaths>true</UseFullPaths>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>$(GameInput4SdkLibrary);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;$(ProjectDir)..\WatcomDos;$(ProjectDir)..\Dos;$(ProjectDir)..\KeyboardGameInput;$(ProjectDir)..\GameInput;$(ProjectDir)..\GamePort;$(ProjectDir)..\XAudio2;$(ProjectDir)..\Iso9660;$(ProjectDir)..\Smacker;$(ProjectDir)..\MilesSound;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;_CRT_SECURE_NO_WARNINGS;DIRECT_FRAME_SEEK;$(ExtraDefinitions);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <UseFullPaths>true</UseFullPaths>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
+      <InlineFunctionExpansion>AnySuitable</InlineFunctionExpansion>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>$(GameInput4SdkLibrary);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(VCInstallDir)UnitTest\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Emulation.Test.cpp" />
+    <ClCompile Include="WatcomHeapTests.cpp" />
+    <ClCompile Include="WatcomArgvTests.cpp" />
+    <ClCompile Include="WatcomCooperativeTests.cpp" />
+    <ClCompile Include="KeyboardTests.cpp" />
+    <ClCompile Include="GamePortTests.cpp" />
+    <ClCompile Include="DosCooperativeTests.cpp" />
+    <ClCompile Include="WatcomPrinterTests.cpp" />
+    <ClCompile Include="WatcomDriveFreeSpaceTests.cpp" />
+    <ClCompile Include="XAudio2Tests.cpp" />
+    <ClCompile Include="Iso9660Tests.cpp" />
+    <ClCompile Include="Iso9660TestFixture.cpp" />
+    <ClCompile Include="SmackerMovieData.cpp" />
+    <ClCompile Include="SmackerTests.cpp" />
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Iso9660TestFixture.h" />
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="SmackerMovieData.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Console\Console.vcxproj">
+      <Project>{eee461a7-2c5e-47f0-8d00-d77dd48eb697}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Direct3D11\Direct3D11.vcxproj">
+      <Project>{e4bef61a-7ad8-4fe5-b452-736e91876e46}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\GamePort\GamePort.vcxproj">
+      <Project>{8a59dece-e88f-4095-8756-369af3d2bfe3}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Iso9660\Iso9660.vcxproj">
+      <Project>{b96d27b6-76d8-409b-b4bc-421679313927}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\KeyboardGameInput\KeyboardGameInput.vcxproj">
+      <Project>{31420e26-508d-49fc-a36b-097596702e78}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\LibPNG\LibPNG.vcxproj">
+      <Project>{11e65196-a9bd-420a-85ea-4017764951eb}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\MCGA\MCGA.vcxproj">
+      <Project>{bd581d94-32c2-43f5-951a-4204176f82ee}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\MemoryModel16Bit\MemoryModel16Bit.vcxproj">
+      <Project>{480d387f-1c4f-4650-a421-bebcef35551e}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\MicrosoftDos\MicrosoftDos.vcxproj">
+      <Project>{9c4e7a21-3d85-4b0f-a6e2-8f5d1c9b4a70}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Mouse\Mouse.vcxproj">
+      <Project>{f8b3b7d0-3097-49b9-983d-7c474dea801a}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\SVGA\SVGA.vcxproj">
+      <Project>{2256d25a-177e-4577-9b76-c31b0c9733cd}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\WatcomDos\WatcomDos.vcxproj">
+      <Project>{5f2a9c3e-7b41-4d6e-9c0a-1d8e5b7f3a21}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Dos\Dos.vcxproj">
+      <Project>{728fc6ba-e478-4b4b-a4c1-4bae95f89acd}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\GameInput\GameInput.vcxproj">
+      <Project>{f711ed9c-7e28-4106-9618-ea5d2c449e2e}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\XAudio2\XAudio2.vcxproj">
+      <Project>{e4824770-a9a9-411d-b06c-b8d25469f5b7}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\Smacker\Smacker.vcxproj">
+      <Project>{a8c85715-f09e-42c7-944f-672ed5213976}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\MilesSound\MilesSound.vcxproj">
+      <Project>{8c55eec0-3fb9-4a7e-9a1e-f0d02a23a561}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <!-- The keyboard tests run on the Keyboard library and the GameInput library it runs on.
+       A static library carries no dependencies, so this project names the GameInput API of
+       the operating system itself, the way the game project does. The cooperative tests run
+       on the Dos library, and on the WatcomDos library that runs its cooperative pair on it. -->
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
